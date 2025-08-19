@@ -1,0 +1,183 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+:root
+{
+    --background-1:#18181a;
+    --background-2:#2f2f33;
+    --background-3:#47474d;
+    --background-4:#5f5f66;
+    --text-1:#ebebf2;
+    --text-2:#bababf;
+    --accent-1:#11bbff;
+    --accent-2:#006d8f;
+    --outline-1:1px solid #919199;
+    --outline-2:1.5px solid var(--accent-1);
+    --shadow:0 0.4rem 0.5rem 0 #00000088;
+    color:var(--text-1);
+    font-family:"Roboto";
+    font-size:1.2vw;
+}
+
+body
+{
+    margin:0;
+    padding:0;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    background-color:var(--background-1);
+}
+
+header
+{
+    margin:0;
+    padding:0 2rem;
+    width:100vw;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background-color:var(--background-2);
+    box-shadow:var(--shadow)
+}
+
+#title
+{
+    padding-right:60vw;
+}
+
+nav
+{
+    display:flex;
+    justify-content:space-between;
+    flex:1;
+    gap:0;
+}
+
+nav a
+{
+    flex:1;
+    text-align:center;
+    color:var(--text-1);
+    text-decoration:none;
+    position:relative;
+    font-size:1.2rem;
+    transition:color 0.2s;
+}
+
+nav a:hover
+{
+    color:var(--accent-1);
+}
+
+nav a::after
+{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:-0.5rem;
+    transform:translateX(-50%);
+    width:0;
+    height:0.15rem;
+    background-color:var(--accent-1);
+    border-radius:999px;
+    transition:width 0.2s;
+}
+
+nav a:hover::after
+{
+    width:60%;
+}
+
+main
+{
+    display:flex;
+    justify-content:space-between;
+    padding:2rem;
+    width:100%;
+}
+
+form
+{
+    background-color:var(--background-2);
+    padding:2rem;
+    border-radius:2rem;
+    box-shadow:var(--shadow);
+}
+
+#inputs-div
+{
+    display:flex;
+    justify-content:center;
+    text-align:center;
+    flex-wrap:wrap;
+    flex-direction:column;
+    gap:1rem;
+    background-color:var(--background-2);
+    padding:1.2rem 5rem 2.2rem 5rem;
+    border-radius:2rem;
+    box-shadow:var(--shadow);
+}
+
+#time-control
+{
+    font-size:1.5rem;
+}
+
+button
+{
+    color:inherit;
+    font-size:inherit;
+    font-family:inherit;
+    padding:0.5rem 0.8rem;
+    border:none;
+    border-radius:999px;
+    outline:var(--outline-1);
+    transition:color 0.2s;
+    transition:outline 0.1s;
+    background-color:var(--background-2);
+}
+
+button:hover
+{
+    outline:var(--outline-2)
+}
+
+button:active
+{
+    transform:none;
+    outline:none;
+    background-color:var(--accent-1);
+}
+
+form button
+{
+    background-color:var(--background-3);
+}
+
+input
+{
+    color:inherit;
+    font-size:inherit;
+    font-family:inherit;
+}
+
+input[type="email"], input[type="password"]
+{
+    background-color:var(--background-3);
+    border:none;
+    border-radius:999px;
+    margin:1.5rem 0;
+    padding:0.5rem;
+    outline:var(--outline-1);
+    transition:outline 0.1s;
+}
+
+input[type="email"]:focus, input[type="password"]:focus
+{
+    outline:var(--outline-2);
+}
+
+#white-login-message, #black-login-message, #signup-message, #timer-div, #outcome-div
+{
+    display:none;
+}

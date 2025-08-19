@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <title>HRS Chess | Sign Up</title>
+    </head>
+    <body>
+        <header>
+            <h1 id="title">HRS Chess</h1>
+            <nav>
+                <a href="play.html">Play</a>
+                <a href="signup.html">Sign Up</a>
+            </nav>
+        </header>
+        <main>
+            <form id="signup-form">
+                <label for="email">Email</label>
+                <br>
+                <input type="email" id="email" required>
+                <br>
+                <label for="password">Password</label>
+                <br>
+                <input type="password" id="password" required>
+                <br>
+                <button type="submit">Sign Up</button>
+                <p id="signup-message"></p>
+            </form>
+        </main>
+        <script type="module">
+            import {createClient} from "https://esm.sh/@supabase/supabase-js"
+
+            const supabaseUrl = "https://astnhjtuqnfnqeapwplm.supabase.co";
+            const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzdG5oanR1cW5mbnFlYXB3cGxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMwNzA2NTUsImV4cCI6MjA2ODY0NjY1NX0.GFZjHiDMNQp7hNbTZw-DyQKe64VkHznQj78ZdrSqEAI"; 
+            const supabaseClient = createClient(supabaseUrl, supabaseKey);
+            const signupForm = document.getElementById("signup-form");
+            const message = document.getElementById("signup-message");
+            let messageTimeoutId;
+
+            signupForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                message.style.display = "block";
+                const email = signupForm.email.value;
+                const password = signupForm.password.value;
+                const {data:signupData, error:signupError} = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                });
+                if (signupError)
+                {
+                    message.textContent = signupError.message;
+                }
+                else
+                {
+                    const user = signupData.user;
+                    const {data:playerData, error:playerError} = await supabaseClient
+                        .from("players")
+                        .insert([
+                            {user_id:user.id}
+                        ]);
+                    if (playerError)
+                    {
+                        message.textContent = playerError.message;
+                    }
+                    else
+                    {
+                        message.textContent = "Signup successful!";
+                    }
+                }
+                if (messageTimeoutId)
+                {
+                    clearTimeout(messageTimeoutId);
+                }
+                messageTimeoutId = setTimeout(() => {message.style.display = "none";}, 3500);
+            });
+        </script>
+    </body>
+</html>

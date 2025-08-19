@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <title>HRS Chess | Play</title>
+    </head>
+    <body>
+        <header>
+            <h1 id="title">HRS Chess</h1>
+            <nav>
+                <a href="play.html">Play</a>
+                <a href="signup.html">Sign Up</a>
+            </nav>
+        </header>
+        <main>
+            <div id="timer-div">
+                <div id="white-timer-div">
+                    <p id="white-timer-label"></p>
+                    <p id="white-timer"></p>
+                </div>
+                <div id="black-timer-div">
+                    <p id="black-timer-label"></p>
+                    <p id="black-timer"></p>
+                </div>
+            </div>
+            <div id="outcome-div">
+                <div id="outcome-selection-div">
+                    <button id="select-white-won">White won</button>
+                    <button id="select-draw">Draw</button>
+                    <button id="select-black-won">Black won</button>
+                </div>
+                <p id="outcome-display"></p>
+            </div>
+            <form id="white-login-form">
+                <label for="white-email">Email</label>
+                <br>
+                <input type="email" id="white-email" required>
+                <br>
+                <label for="white-password">Password</label>
+                <br>
+                <input type="password" id="white-password" required>
+                <br>
+                <button type="submit">Log In</button>
+                <p id="white-login-message"></p>
+            </form>
+            <div id="inputs-div">
+                <p id="time-control">5 | 3</p>
+                <div id="initial-time-input-div">
+                    <label for="initial-time-input">Initial Time</label>
+                    <input type="range" min="60" max="1200" step="60" value="300" id="initial-time-input">
+                </div>
+                <div id="increment-time-input-div">
+                    <label for="increment-time-input">Increment</label>
+                    <input type="range" min="0" max="10" value="3" id="increment-time-input">
+                </div>
+            </div>
+            <form id="black-login-form">
+                <label for="black-email">Email</label>
+                <br>
+                <input type="email" id="black-email" required>
+                <br>
+                <label for="black-password">Password</label>
+                <br>
+                <input type="password" id="black-password" required>
+                <br>
+                <button type="submit">Log In</button>
+                <p id="black-login-message"></p>
+            </form>
+        </main>
+        <script type="module">
+            import {createClient} from "https://esm.sh/@supabase/supabase-js"
+
+            const supabaseUrl = "https://astnhjtuqnfnqeapwplm.supabase.co";
+            const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFzdG5oanR1cW5mbnFlYXB3cGxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMwNzA2NTUsImV4cCI6MjA2ODY0NjY1NX0.GFZjHiDMNQp7hNbTZw-DyQKe64VkHznQj78ZdrSqEAI";
+            const supabaseClient = createClient(supabaseUrl, supabaseKey);
+            const whiteLoginForm = document.getElementById("white-login-form");
+            const whiteEmail = document.getElementById("white-email");
+            const whitePassword = document.getElementById("white-password");
+            const whiteLoginMessage = document.getElementById("white-login-message");
+            const blackLoginForm = document.getElementById("black-login-form");
+            const blackEmail = document.getElementById("black-email");
+            const blackPassword = document.getElementById("black-password");
+            const blackLoginMessage = document.getElementById("black-login-message");
+            let whiteLoginMessageTimeoutId;
+            let blackLoginMessageTimeoutId;
+
+            whiteLoginForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                whiteLoginMessage.style.display = "block";
+                const email = whiteEmail.value;
+                const password = whitePassword.value;
+                const {data, error} = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password,
+                });
+                if (error)
+                {
+                    whiteLoginMessage.textContent = error.message;
+                }
+                else
+                {
+                    whiteLoginMessage.textContent = "Login successful!";
+                    const {data:playerData, error:playerError} = await supabaseClient
+                        .from("players")
+                        .select("*")
+                        .eq("user_id", data.user.id)
+                        .single();
+                    confirmUser("white", playerData.elo, data.user);
+                }
+                if (whiteLoginMessageTimeoutId)
+                {
+                    clearTimeout(whiteLoginMessageTimeoutId);
+                }
+                whiteLoginMessageTimeoutId = setTimeout(() => {whiteLoginMessage.style.display = "none";}, 3500);
+            });
+            blackLoginForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                blackLoginMessage.style.display = "block";
+                const email = blackEmail.value;
+                const password = blackPassword.value;
+                const {data, error} = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password,
+                });
+                if (error)
+                {
+                    blackLoginMessage.textContent = error.message;
+                }
+                else
+                {
+                    blackLoginMessage.textContent = "Login successful!";
+                    const {data:playerData, error:playerError} = await supabaseClient
+                        .from("players")
+                        .select("*")
+                        .eq("user_id", data.user.id)
+                        .single();
+                    confirmUser("black", playerData.elo, data.user);
+                }
+                if (blackLoginMessageTimeoutId)
+                {
+                    clearTimeout(blackLoginMessageTimeoutId);
+                }
+                blackLoginMessageTimeoutId = setTimeout(() => {blackLoginMessage.style.display = "none";}, 3500);
+            });
+
+            async function confirmGame(outcome)
+            {
+                let whiteScore;
+                let blackScore;
+                let result;
+                if (outcome == "white")
+                {
+                    whiteScore = 1;
+                    blackScore = 0;
+                    result = "1-0";
+                }
+                else if (outcome == "draw")
+                {
+                    whiteScore = 0.5;
+                    blackScore = 0.5;
+                    result = "0.5-0.5"
+                }
+                else
+                {
+                    whiteScore = 0;
+                    blackScore = 1;
+                    result = "0-1";
+                }
+                const whiteExpectedScore = 1 / (10 ** ((blackRatingBefore - whiteRatingBefore) / 400));
+                whiteRatingAfter = whiteRatingBefore + 40 * (whiteScore - whiteExpectedScore);
+                blackRatingAfter = blackRatingBefore - (whiteRatingAfter - whiteRatingBefore);
+                const {data:whiteData, error:whiteError} = await supabaseClient
+                    .from("players")
+                    .update({elo:whiteRatingAfter})
+                    .eq("user_id", whiteUser.id)
+                    .select();
+                const {data:blackData, error:blackError} = await supabaseClient
+                    .from("players")
+                    .update({elo:blackRatingAfter})
+                    .eq("user_id", blackUser.id)
+                    .select();
+                const {data:gameData, error:gameError} = await supabaseClient
+                    .from("games")
+                    .insert([
+                        {
+                            white_id:whiteUser.id,
+                            black_id:blackUser.id,
+                            result:result,
+                            white_elo_before:whiteRatingBefore,
+                            black_elo_before:blackRatingBefore,
+                            white_elo_after:whiteRatingAfter,
+                            black_elo_after:blackRatingAfter
+                        }
+                    ]);
+                whiteTimerLabel.textContent = `${whiteUser.email} (${whiteRatingBefore} ${(whiteRatingAfter - whiteRatingBefore >= 0)? "+":"-"} ${whiteRatingAfter})`;
+                blackTimerLabel.textContent = `${blackUser.email} (${blackRatingBefore} ${(blackRatingAfter - blackRatingBefore >= 0)? "+":"-"} ${blackRatingAfter})`;
+            }
+            window.confirmGame = confirmGame;
+        </script>
+        <script src="script.js"></script>
+    </body>
+</html>
