@@ -177,7 +177,32 @@ input[type="email"]:focus, input[type="password"]:focus
     outline:var(--outline-2);
 }
 
-#white-login-message, #black-login-message, #signup-message, #timer-div, #outcome-div
+#white-login-message, #black-login-message, #signup-message, #timer-div
 {
     display:none;
+}
+
+#playing-div
+{
+    display:none;
+    grid-template-columns:1fr;
+    grid-template-rows:1fr 1fr;
+    padding:0 1.5rem;
+}
+
+#timer-div
+{
+    display:flex;
+    justify-content:space-between;
+    width:calc(100vw - 7rem);
+}
+
+#white-timer-label, #black-timer-label
+{
+    font-size:1.5rem;
+}
+
+#white-timer, #black-timer
+{
+    font-size:3rem;
 }

@@ -1,3 +1,4 @@
+const playingContainer = document.getElementById("playing-div");
 const timerContainer = document.getElementById("timer-div");
 const whiteTimerLabel = document.getElementById("white-timer-label");
 const blackTimerLabel = document.getElementById("black-timer-label");
@@ -188,8 +189,7 @@ function start()
     // blackTimerLabel.textContent = `${blackUser.email} (${blackRatingBefore})`;
     // whiteTimerDisplay.textContent = formatTime(initialTime, timeDisplayFormat);
     // blackTimerDisplay.textContent = formatTime(initialTime, timeDisplayFormat);
-    timerContainer.style.display = "flex";
-    outcomeContainer.style.display = "flex";
+    playingContainer.style.display = "grid";
     timerIntervalId = setInterval(update, 5);
 }
 
